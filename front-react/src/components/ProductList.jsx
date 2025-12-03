@@ -10,12 +10,12 @@ export default function ProductList() {
   const [editingId, setEditingId] = useState(null);
 
   const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState("success"); // success ou danger
+  const [toastType, setToastType] = useState("success"); // feedback de sucesso e erro
   const [showToast, setShowToast] = useState(false);
 
-  const API_URL = "http://localhost:8000/api/products";
+  const API_URL = "http://localhost:8001/api/products";
 
-  // Função para exibir toast
+  // Função para exibir feedback
   const showBootstrapToast = (message, type = "success") => {
     setToastMessage(message);
     setToastType(type);
@@ -175,7 +175,7 @@ export default function ProductList() {
           </div>
         </div>
 
-        {/* Botão centralizado e maior */}
+        
         <div className="d-grid w-50 mx-auto">
           <button type="submit" className="btn btn-primary btn-lg">
             {editingId ? "Atualizar" : "Adicionar"} Produto

@@ -1,0 +1,76 @@
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: product_manager_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: products
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+      MYSQL_USER: laravel
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - product_manager_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Laravel Backend
+  backend:
+    build:
+      context: ./crud-api
+      dockerfile: Dockerfile
+    container_name: product_manager_backend
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./crud-api:/var/www
+      - /var/www/vendor
+    ports:
+      - "8001:8000"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: products
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - product_manager_network
+    command: >
+      sh -c "if [ ! -f .env ]; then cp .env.example .env; fi &&
+             php artisan key:generate &&
+             php artisan migrate --force &&
+             php artisan serve --host=0.0.0.0 --port=8000"
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./front-react
+      dockerfile: Dockerfile
+    container_name: product_manager_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - product_manager_network
+
+networks:
+  product_manager_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
+  vendor_data:
+    driver: local
